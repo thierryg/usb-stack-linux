@@ -1,0 +1,25 @@
+// Figure: USB specifications, the Linux stack, and landmark USB security events.
+digraph tl {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.1, ranksep=0.1, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.14,0.05"];
+  edge  [color="#9fb3d1", arrowsize=0.5];
+  rankdir=TB; node [width=8.4];
+  a [label="1996  USB 1.0 (1.5/12 Mb/s); 1998 UHCI/OHCI host controllers"];
+  b [label="2000  USB 2.0 (480 Mb/s, EHCI); Linux 2.4 usbcore + usbdevfs"];
+  c [label="2002  Linux 2.5/2.6: modern usbcore, URB model, hotplug"];
+  d [label="2005  Linux gadget framework matures (device role, g_* functions)", fillcolor="#fff4e0", color="#b5852b"];
+  e [label="2008  USB 3.0 SuperSpeed (5 Gb/s), xHCI controller"];
+  f [label="2009  Linux 2.6.31: xhci-hcd merged; usbmon capture facility matures", fillcolor="#fff4e0", color="#b5852b"];
+  g [label="2013  Linux 3.11: configfs-based gadgets; USB 3.1 (10 Gb/s)"];
+  h [label="2014  USB Type-C; USB Power Delivery; BadUSB disclosed (firmware reprogramming)", fillcolor="#fdeaea", color="#a54a4a"];
+  i [label="2016  CVE-2016-2384 (snd-usb-audio double free); USBGuard released", fillcolor="#fdeaea", color="#a54a4a"];
+  j [label="2017  syzkaller USB fuzzing: CVE-2017-16535 (+ dozens of usbcore/class bugs)", fillcolor="#fdeaea", color="#a54a4a"];
+  k [label="2017  USB 3.2 (20 Gb/s); raw-gadget work; Facedancer/GreatFET tooling"];
+  l [label="2019  Thunderspy/DMA research; CVE-2019-19523..19537 (15 USB driver bugs)", fillcolor="#fdeaea", color="#a54a4a"];
+  m [label="2019  USB4 spec (40 Gb/s, Thunderbolt 3 base); Linux thunderbolt security levels"];
+  n [label="2021  Linux raw-gadget + dummy_hcd standard for USB device fuzzing/emulation", fillcolor="#fff4e0", color="#b5852b"];
+  o [label="2022  USB4 v2.0 (80 Gb/s); Cynthion/LUNA, Packetry open analyzers"];
+  p [label="2023  CVE-2023-52886 (read_descriptors race, OOB read)", fillcolor="#fdeaea", color="#a54a4a"];
+  q [label="2026  CVE-2026-98232 usb2shell (scsi_cdl_enable OOB); CVE-2026-63898 (mct_u232)", fillcolor="#fdeaea", color="#a54a4a"];
+  a -> b -> c -> d -> e -> f -> g -> h -> i -> j -> k -> l -> m -> n -> o -> p -> q;
+}

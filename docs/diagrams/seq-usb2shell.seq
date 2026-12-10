@@ -1,0 +1,12 @@
+title: Figure: USB2Shell (CVE-2026-98232) -- malicious storage triggers a kernel OOB
+participant dev "malicious USB mass-storage" ctrl
+participant usb "usb-storage / uas" kernel
+participant scsi "SCSI core: scsi_cdl_enable()" kernel
+participant mem "kernel stack" peer
+dev -> usb : enumerate as Mass Storage (SCSI transport)
+usb -> scsi : attach LUN; probe Command Duration Limits (CDL) automatically
+scsi -> dev : inquiry / CDL mode-sense style requests
+dev --> scsi : crafted response with out-of-range field
+scsi -> mem : scsi_cdl_enable() reads/writes past a stack buffer (OOB)
+note mem : memory corruption -> crash or potential code execution, just from plugging in
+note scsi : fixed 6.6.158 / 6.12.112 / 6.18.54 / 7.2.8 / 7.3+; mitigate via USB authorization

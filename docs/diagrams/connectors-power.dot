@@ -1,0 +1,25 @@
+// Figure: USB connector families and the power each tier can deliver.
+digraph conn {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.06"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=LR;
+  subgraph cluster_conn {
+    label="Connectors"; style="rounded,dashed"; color="#4a6fa5"; fontsize=10; labelloc=t;
+    ta [label="Type-A (host)\nUSB2: 4 pins / USB3: 9 pins"];
+    tb [label="Type-B, Mini-B,\nMicro-B (device)"];
+    tc [label="Type-C (24 pins)\nreversible, DRD, alt modes", fillcolor="#e6f4e6", color="#4a8a4a"];
+    ta -> tb -> tc [style=invis];
+  }
+  subgraph cluster_pwr {
+    label="Power tiers on VBUS (nominal 5 V unless PD)"; style="rounded,dashed"; color="#b5852b"; fontsize=10; labelloc=t;
+    p1 [label="USB 2.0: 5 V, 500 mA = 2.5 W", fillcolor="#fff4e0", color="#b5852b"];
+    p2 [label="USB 3.x: 5 V, 900 mA = 4.5 W", fillcolor="#fff4e0", color="#b5852b"];
+    p3 [label="BC1.2 charging: 5 V, 1.5 A = 7.5 W", fillcolor="#fff4e0", color="#b5852b"];
+    p4 [label="Type-C current: 5 V, 1.5 A / 3 A = 7.5 / 15 W", fillcolor="#fff4e0", color="#b5852b"];
+    p5 [label="USB PD 3.0: up to 100 W (20 V x 5 A)", fillcolor="#e6f4e6", color="#4a8a4a"];
+    p6 [label="USB PD 3.1 EPR: up to 240 W (48 V x 5 A)", fillcolor="#e6f4e6", color="#4a8a4a"];
+    p1 -> p2 -> p3 -> p4 -> p5 -> p6 [style=invis];
+  }
+  tc -> p4 [style=dashed, label=" CC resistor / PD"];
+}

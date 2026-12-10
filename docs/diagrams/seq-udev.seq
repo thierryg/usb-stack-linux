@@ -1,0 +1,13 @@
+title: Figure: hotplug -- from a kernel uevent to a udev rule action
+participant core "usbcore" kernel
+participant nl "netlink (kobject uevent)" host
+participant ud "systemd-udevd" ctrl
+participant rules "rules.d/*.rules" app
+participant sys "device nodes / actions" peer
+core -> nl : uevent ACTION=add, SUBSYSTEM=usb, DEVTYPE, MODALIAS
+nl -> ud : broadcast event
+ud -> rules : match on SUBSYSTEM, ATTRS{idVendor}, ATTRS{idProduct}, ATTR{serial}, ENV
+rules --> ud : matching rule: NAME/SYMLINK, MODE/OWNER/GROUP, TAG, RUN+=, ENV{}
+ud -> sys : create /dev symlink, set permissions, add to a group/seat
+ud -> sys : RUN+= program (e.g. notify, mount helper, usbguard)
+note ud : test with: udevadm info -a /dev/..., udevadm test $(udevadm info -q path -n /dev/..)

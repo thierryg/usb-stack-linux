@@ -1,0 +1,11 @@
+// Figure: the four USB transfer types and what each is for.
+digraph xfer {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.3, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.16,0.07"];
+  rankdir=LR; node [width=4.2];
+  ctrl [label="Control — SETUP/DATA/STATUS;\nenumeration, class requests (ep0)", fillcolor="#fff4e0", color="#b5852b"];
+  bulk [label="Bulk — large, reliable, no timing\nguarantee; storage, serial, net"];
+  intr [label="Interrupt — small, bounded latency,\npolled; HID keyboard/mouse", fillcolor="#e6f4e6", color="#4a8a4a"];
+  isoc [label="Isochronous — guaranteed bandwidth,\nno retransmit; audio, video", fillcolor="#f1eafa", color="#7a5aa5"];
+  ctrl -> bulk -> intr -> isoc [style=invis];
+}

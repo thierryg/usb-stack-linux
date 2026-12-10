@@ -1,0 +1,13 @@
+title: Figure: capturing USB traffic with usbmon + Wireshark/tshark
+participant op "operator" host
+participant kern "usbmon (kernel)" kernel
+participant bus "target device on bus N" peer
+participant ws "Wireshark / tshark" app
+op -> kern : modprobe usbmon
+op -> kern : (optional) text view: cat /sys/kernel/debug/usb/usbmon/Nu
+op -> ws : capture on interface usbmonN (all buses = usbmon0)
+bus --> kern : every URB (submit/complete) is mirrored to usbmon
+kern --> ws : URB records (setup, data, status, direction, endpoint)
+ws -> ws : dissect as USB; filter usb.transfer_type, usb.device_address
+note op : permissions: setfacl -m u:$USER:r /dev/usbmonN  or the wireshark group
+note op : replay later with usbrply; hardware analyzer needed to see the wire itself

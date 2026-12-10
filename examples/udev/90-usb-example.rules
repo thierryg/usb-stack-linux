@@ -1,0 +1,88 @@
+# 90-usb-example.rules -- a broad, annotated catalog of USB udev rules.
+# Install to /etc/udev/rules.d/ then:  sudo udevadm control --reload
+# Test one:  udevadm test $(udevadm info -q path -n /dev/sdX)
+#
+# Matching: ATTRS{}/KERNELS/DRIVERS/SUBSYSTEMS walk UP the parent chain;
+#           ATTR{}/KERNEL/DRIVER/SUBSYSTEM match THIS device only.
+# Operators: ==/!= match, = assign, += append, := assign-and-lock.
+# Substitutions: %k kernel name, %n number, %s{attr}, %E{env}, %M/%m major/minor.
+
+# ============================================================ 1. NAMING / SYMLINKS
+# Stable name for one FTDI serial adapter (by VID:PID); add serial to disambiguate.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="ttyFTDI"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="A6008isP", SYMLINK+="ttyGPS"
+# Name a specific USB disk by serial, regardless of plug order.
+SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ATTRS{serial}=="AA73110600000001", SYMLINK+="usbkey-backup"
+# Per-interface symlink for a composite device (DEV:CONFIG.INTERFACE).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", KERNEL=="ttyUSB*", SYMLINK+="ch340-%n"
+
+# ============================================================ 2. PERMISSIONS / GROUPS
+# Serial adapters usable by the 'dialout' group.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", GROUP="dialout", MODE="0660"
+# libusb/PyUSB access to a vendor device for a normal user (no root needed).
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1234", ATTRS{idProduct}=="5678", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+# Hand the device to the logged-in user at the seat (systemd uaccess, the modern way).
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1050", ATTRS{idProduct}=="0407", TAG+="uaccess"   # YubiKey
+# hidraw node for a custom HID device, user-accessible.
+KERNEL=="hidraw*", SUBSYSTEMS=="usb", ATTRS{idVendor}=="16c0", MODE="0660", GROUP="plugdev"
+
+# ============================================================ 3. KNOWN DEVICE FAMILIES
+# Android / ADB / fastboot (Google + common OEM VIDs) for the 'adbusers' group.
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0660", GROUP="adbusers", TAG+="uaccess"  # Google
+SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", MODE="0660", GROUP="adbusers", TAG+="uaccess"  # Samsung
+SUBSYSTEM=="usb", ATTR{idVendor}=="22b8", MODE="0660", GROUP="adbusers", TAG+="uaccess"  # Motorola
+# Arduino / AVR programmers (avrdude) and ESP boards.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2341", MODE="0660", GROUP="plugdev", TAG+="uaccess"  # Arduino
+SUBSYSTEM=="usb", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="esp32"    # CP2102
+# USB-serial debug probes (ST-Link, J-Link, CMSIS-DAP).
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="3748", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1366", MODE="0660", GROUP="plugdev", TAG+="uaccess"  # SEGGER J-Link
+# Smartcard / FIDO / U2F tokens (pcscd, pam-u2f).
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1050", TAG+="uaccess"                                 # Yubico
+KERNEL=="hidraw*", ATTRS{idVendor}=="096e", TAG+="uaccess"                                # Feitian
+# Printers / scanners (SANE) -- let the scanner group use raw USB.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04a9", MODE="0664", GROUP="scanner", ENV{libsane_matched}="yes"  # Canon
+# WWAN / LTE modems: nudge ModemManager, or tell it to ignore a device.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="12d1", ENV{ID_MM_DEVICE_PROCESS}="1"                  # Huawei
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2357", ENV{ID_MM_DEVICE_IGNORE}="1"                   # ignore (use as plain net)
+
+# ============================================================ 4. STORAGE / AUTOMOUNT
+# Mark removable USB storage for the desktop auto-mounter (udisks2).
+SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{UDISKS_AUTO}="1", ENV{UDISKS_SYSTEM}="0"
+# Force a known backup key to mount read-only via a helper (defensive).
+SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ATTRS{serial}=="BACKUPKEY123", \
+    ENV{UDISKS_MOUNT_OPTIONS}="ro,noexec,nosuid,nodev"
+# Run a (systemd) mount/sync service when a specific key appears.
+SUBSYSTEM=="block", ACTION=="add", ENV{ID_BUS}=="usb", ATTRS{serial}=="SYNCKEY", \
+    TAG+="systemd", ENV{SYSTEMD_WANTS}="usb-sync@%k.service"
+
+# ============================================================ 5. POWER MANAGEMENT
+# Disable autosuspend for a device that misbehaves when suspended (e.g. a mouse).
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c52b", \
+    TEST=="power/control", ATTR{power/control}="on"
+# Aggressively autosuspend a class of devices to save power.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{bDeviceClass}=="09", TEST=="power/autosuspend_delay_ms", \
+    ATTR{power/autosuspend_delay_ms}="2000"
+
+# ============================================================ 6. NETWORKING
+# Stable name for a USB Ethernet/Wi-Fi adapter by its MAC or serial.
+SUBSYSTEM=="net", ACTION=="add", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="8153", NAME="usbnet0"
+SUBSYSTEM=="net", ACTION=="add", DRIVERS=="r8152", ATTR{address}=="00:11:22:33:44:55", NAME="lab0"
+
+# ============================================================ 7. SECURITY / POLICY
+# Deny authorization to ALL newly inserted USB mass-storage devices (device level).
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}=="08", ATTR{authorized}="0"
+# Deny any newly inserted HID keyboard (mitigates BadUSB keystroke injection).
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:0301*", ATTR{authorized}="0"
+# Allow-list a single trusted keyboard by VID:PID, deny other new HID.
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="413c", ATTRS{idProduct}=="2113", GOTO="usb_hid_ok"
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:0301*", ATTR{authorized}="0"
+LABEL="usb_hid_ok"
+# Log every USB device add/remove to the journal.
+ACTION=="add",    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", \
+    RUN+="/usr/bin/logger -t usb-audit 'ADD %s{idVendor}:%s{idProduct} %s{serial} (%s{product})'"
+ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", \
+    RUN+="/usr/bin/logger -t usb-audit 'REMOVE %s{idVendor}:%s{idProduct}'"
+# Lock the screen when ANY USB device changes (paranoid kiosk/laptop policy).
+ACTION=="add|remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", \
+    RUN+="/bin/sh -c '/usr/bin/loginctl lock-sessions'"

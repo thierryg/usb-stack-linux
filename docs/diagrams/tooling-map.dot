@@ -1,0 +1,13 @@
+// Figure: which tool answers which USB question, by layer.
+digraph tools {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.35, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.06"];
+  rankdir=LR; node [width=4.8];
+  enum [label="Enumerate / inventory\nlsusb, usb-devices, lsusb.py,\nusbview, hwinfo --usb", fillcolor="#e6f0fb"];
+  invs [label="Investigate a device\nlsusb -v, udevadm info,\n/sys/bus/usb, usbhid-dump", fillcolor="#e6f0fb"];
+  live [label="Watch events live\nudevadm monitor, dmesg -w,\njournalctl -kf, usbtop", fillcolor="#fff4e0", color="#b5852b"];
+  cap  [label="Capture traffic\nusbmon + wireshark/tshark,\nhardware analyzer, Facedancer", fillcolor="#f1eafa", color="#7a5aa5"];
+  stor [label="Storage specifics\nlsblk, sg_inq, sg3_utils,\nsmartctl, blockdev", fillcolor="#e6f4e6", color="#4a8a4a"];
+  sec  [label="Control / secure\nUSBGuard, authorized_default,\nmodprobe.d, udev rules", fillcolor="#fdeaea", color="#a54a4a"];
+  enum -> invs -> live -> cap -> stor -> sec [style=invis];
+}

@@ -1,0 +1,13 @@
+// Figure: the Linux gadget (device-role) stack -- how Linux becomes a USB device.
+digraph gadget {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.35, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.06"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=TB; node [width=5.4];
+  cfg [label="configfs: /sys/kernel/config/usb_gadget\ncompose descriptors, functions", fillcolor="#f1eafa", color="#7a5aa5"];
+  fn  [label="Functions: mass_storage, hid, acm, ecm, ffs (FunctionFS)"];
+  raw [label="raw-gadget: craft arbitrary device behaviour from user space\n(used by syzkaller USB fuzzer, Facedancer-on-Linux)", fillcolor="#fdeaea", color="#a54a4a"];
+  udc [label="UDC driver (real device-mode controller)\nor dummy_hcd (virtual loopback for testing)", fillcolor="#fff4e0", color="#b5852b"];
+  wire [label="USB wire / local virtual bus", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40"];
+  cfg -> fn -> udc; raw -> udc; udc -> wire;
+}

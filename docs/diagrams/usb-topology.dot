@@ -1,0 +1,19 @@
+// Figure: USB is a tiered-star bus -- one host, up to 7 tiers, 127 addresses.
+digraph topo {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.16,0.08"];
+  edge  [color="#4a6fa5", arrowsize=0.7, fontsize=9];
+  rankdir=TB;
+  host [label="Host\n(xHCI/EHCI controller + root hub)\ndrives all transfers, assigns addresses", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40", width=4.6];
+  rh  [label="Root hub (tier 1)"];
+  h1  [label="External hub (tier 2)"];
+  kbd [label="HID keyboard\n(low/full speed)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  stor[label="Mass storage\n(SuperSpeed)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  aud [label="USB audio\n(isochronous)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  cam [label="UVC webcam", fillcolor="#e6f4e6", color="#4a8a4a"];
+  host -> rh;
+  rh -> h1; rh -> stor;
+  h1 -> kbd; h1 -> aud; h1 -> cam;
+  note [label="Only the host initiates transfers (polled bus).\nAddresses 1..127; speeds LS 1.5 / FS 12 / HS 480 Mb/s / SS 5+ Gb/s.", shape=note, fillcolor="#fffbe6", color="#c9b458"];
+  stor -> note [style=invis];
+}

@@ -1,0 +1,17 @@
+// Figure: the USB descriptor hierarchy reported by a device during enumeration.
+digraph desc {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.35, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.14,0.06"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=TB;
+  dev [label="Device descriptor\nidVendor, idProduct, bcdUSB, class,\nbMaxPacketSize0, #configurations", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40"];
+  cfg [label="Configuration descriptor\nbNumInterfaces, bmAttributes, MaxPower"];
+  if0 [label="Interface 0\nbInterfaceClass/SubClass/Protocol\n(e.g. 08 Mass Storage, 03 HID)"];
+  if1 [label="Interface 1\n(alt settings for bandwidth)"];
+  ep1 [label="Endpoint\nbEndpointAddress, bmAttributes\n(control/bulk/int/isoc), wMaxPacketSize"];
+  ep2 [label="Endpoint ..."];
+  str [label="String descriptors\n(iManufacturer, iProduct, iSerial)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  dev -> cfg -> if0; cfg -> if1;
+  if0 -> ep1; if0 -> ep2;
+  dev -> str [style=dashed, label=" by index"];
+}

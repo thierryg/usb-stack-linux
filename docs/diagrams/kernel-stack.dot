@@ -1,0 +1,24 @@
+// Figure: the Linux USB stack, host side and gadget side.
+digraph stack {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.35, bgcolor="transparent", compound=true];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.06"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=TB;
+  app [label="User space: lsusb, libusb/PyUSB, udev, mount, apps", fillcolor="#f1eafa", color="#7a5aa5", width=6.4];
+  subgraph cluster_cls {
+    label="Class / function drivers"; style="rounded,dashed"; color="#4a8a4a"; fontsize=10;
+    sto [label="usb-storage / uas\n(SCSI)", fillcolor="#e6f4e6", color="#4a8a4a"];
+    hid [label="usbhid", fillcolor="#e6f4e6", color="#4a8a4a"];
+    aud [label="snd-usb-audio", fillcolor="#e6f4e6", color="#4a8a4a"];
+    ser [label="cdc-acm /\nusbserial", fillcolor="#e6f4e6", color="#4a8a4a"];
+    net [label="cdc_ether /\nr8152", fillcolor="#e6f4e6", color="#4a8a4a"];
+  }
+  core [label="usbcore  (drivers/usb/core)\nenumeration, URBs, sysfs, hub driver, usbfs, usbmon", fillcolor="#fff4e0", color="#b5852b", width=6.4];
+  hcd  [label="Host Controller Driver (HCD): xhci-hcd, ehci-hcd, ohci/uhci, dwc3", width=6.4];
+  hw   [label="USB host controller hardware / root hub", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40", width=6.4];
+  gad  [label="Gadget side: UDC + configfs/functionfs, dummy_hcd, raw-gadget\n(Linux AS a USB device)", fillcolor="#fdeaea", color="#a54a4a", width=6.4];
+  app -> sto [lhead=cluster_cls];
+  sto -> core [ltail=cluster_cls]; 
+  core -> hcd -> hw;
+  core -> gad [style=dashed, constraint=false, label=" device role"];
+}

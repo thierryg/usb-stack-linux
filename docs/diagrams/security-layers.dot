@@ -1,0 +1,17 @@
+// Figure: defense in depth against malicious USB devices.
+digraph did {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.2, ranksep=0.26, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.16,0.07"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=TB; node [width=6.0];
+  dev [label="Untrusted USB device (assume BadUSB)", fillcolor="#fdeaea", color="#a54a4a"];
+  l1 [label="1. Physical: port blockers, disable unused ports in BIOS/UEFI"];
+  l2 [label="2. Authorization: usbcore.authorized_default=0 / per-port; USBGuard allow-list", fillcolor="#e6f4e6", color="#4a8a4a"];
+  l3 [label="3. Class control: blacklist usb-storage/uas/usbhid where unneeded (modprobe.d)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  l4 [label="4. udev policy: match + ignore/authorize by VID:PID, serial, class"];
+  l5 [label="5. DMA defence: IOMMU, Thunderbolt/USB4 security levels, kernel lockdown", fillcolor="#fff4e0", color="#b5852b"];
+  l6 [label="6. Patched kernel (USB & class-driver CVEs); monitoring (udev, auditd)"];
+  l7 [label="7. Anti-forensic / response: usbkill, full-disk encryption"];
+  host [label="Host kernel & data", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40"];
+  dev -> l1 -> l2 -> l3 -> l4 -> l5 -> l6 -> l7 -> host;
+}

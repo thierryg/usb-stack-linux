@@ -1,0 +1,18 @@
+// Figure: the hardware-to-userspace chain for one USB device.
+digraph hw {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.22, ranksep=0.3, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.06"];
+  edge  [color="#4a6fa5", arrowsize=0.6, fontsize=8.5];
+  rankdir=TB; node [width=6.4];
+  dphy [label="Device PHY  <->  cable (D+/D-, SS lanes): NRZI, bit-stuffing, packets (PID)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  hub  [label="Hub (+ Transaction Translator for LS/FS under a HS hub); per-port power & over-current"];
+  hphy [label="Host PHY (UTMI+/ULPI for HS, PIPE for SuperSpeed)"];
+  hc   [label="Host controller (xHCI): MMIO registers, command/event/transfer RINGS in RAM,\nscatter-gather DMA, MSI-X interrupts, SOF/microframe scheduling", fillcolor="#fff4e0", color="#b5852b"];
+  iommu[label="IOMMU / DMA remapping (bounds what the controller -- and USB4/TB PCIe tunnels -- may touch)", fillcolor="#fdeaea", color="#a54a4a"];
+  hcd  [label="HCD (xhci-hcd): rings <-> URBs, MMIO, IRQ handler"];
+  core [label="usbcore: enumeration, URBs, hub driver, sysfs, usbfs, usbmon, PM"];
+  drv  [label="class driver probe() -> block/input/sound/net/tty device"];
+  ud   [label="uevent (netlink) -> systemd-udevd -> rules -> /dev nodes, perms, actions", fillcolor="#f1eafa", color="#7a5aa5"];
+  dphy -> hub -> hphy -> hc -> hcd -> core -> drv -> ud;
+  hc -> iommu [dir=none, style=dashed, constraint=false, label=" DMA gated by"];
+}

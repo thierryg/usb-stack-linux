@@ -1,0 +1,12 @@
+# build outputs
+docs/build/
+*.tmp.*
+
+# python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# editor / OS cruft
+*~
+.DS_Store

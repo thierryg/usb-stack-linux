@@ -1,0 +1,22 @@
+// Figure: the techniques for observing USB traffic, from software to hardware.
+digraph cap {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [color="#4a6fa5", arrowsize=0.6];
+  rankdir=LR;
+  bus [label="USB bus / device", shape=oval, fillcolor="#ffffff"];
+  subgraph cluster_sw {
+    label="Software (on the host, sees URBs)"; style="rounded,dashed"; color="#4a6fa5"; fontsize=10;
+    usbmon [label="usbmon + Wireshark/tshark\n(/dev/usbmonX, text in debugfs)", fillcolor="#e6f0fb"];
+    ftr [label="ftrace: xhci-hcd tracepoints,\nfunction tracer on usbcore", fillcolor="#fff4e0", color="#b5852b"];
+    ebpf [label="eBPF/bpftrace: kprobe\nusb_submit_urb, usb_control_msg", fillcolor="#fff4e0", color="#b5852b"];
+  }
+  subgraph cluster_hw {
+    label="Hardware / emulation (sees the wire)"; style="rounded,dashed"; color="#7a5aa5"; fontsize=10;
+    an [label="Analyzers: Cynthion+Packetry,\nOpenVizsla, Beagle/Ellisys", fillcolor="#f1eafa", color="#7a5aa5"];
+    fd [label="MITM/emulation: Facedancer,\nRaw Gadget, USBProxy2 (LUNA)", fillcolor="#f1eafa", color="#7a5aa5"];
+  }
+  rep [label="usbrply: replay a .pcap capture", fillcolor="#e6f4e6", color="#4a8a4a"];
+  bus -> usbmon; bus -> ftr; bus -> ebpf; bus -> an; bus -> fd;
+  usbmon -> rep [style=dashed];
+}

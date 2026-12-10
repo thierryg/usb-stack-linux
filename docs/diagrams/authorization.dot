@@ -1,0 +1,17 @@
+// Figure: how an inserted device is accepted or rejected (authorization + USBGuard).
+digraph authz {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.35, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.16,0.08"];
+  edge  [color="#4a6fa5", fontsize=9, arrowsize=0.7];
+  rankdir=TB;
+  ins [label="Device inserted; hub reports connect", shape=oval, fillcolor="#ffffff"];
+  auth [label="authorized_default / authorized\n(per controller, per device)", shape=diamond, fillcolor="#fff4e0", color="#b5852b", width=3.4];
+  ug  [label="USBGuard policy\nmatch VID:PID, serial, port, interface", shape=diamond, fillcolor="#fff4e0", color="#b5852b", width=3.6];
+  enum [label="Enumerate: read descriptors,\nbind class driver", fillcolor="#e6f4e6", color="#4a8a4a"];
+  rej  [label="Rejected: no descriptors read,\nno driver bound", fillcolor="#fdeaea", color="#a54a4a"];
+  ins -> auth;
+  auth -> rej [label=" 0 (deny)"];
+  auth -> ug [label=" 1 (allow) / policy"];
+  ug -> enum [label=" allow"];
+  ug -> rej [label=" block/reject"];
+}

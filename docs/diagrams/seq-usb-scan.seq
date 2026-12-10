@@ -1,0 +1,13 @@
+title: Figure: scanning an untrusted USB key before use (quarantine workflow)
+participant op "operator" host
+participant air "air-gapped / disposable VM" ctrl
+participant mnt "read-only, noexec mount" kernel
+participant av "scanners (clamav, yara, fs check)" app
+op -> air : plug the key into an isolated machine or a throwaway VM (not the daily host)
+air -> mnt : mount -o ro,noexec,nosuid,nodev (never auto-mount; disable autorun)
+mnt -> av : enumerate partitions (lsblk -f) -- look for hidden/extra partitions
+av -> av : filesystem integrity (fsck -n), file-type survey (file *, find)
+av -> av : antivirus scan (clamscan -r), YARA rules, check for autorun/.desktop/LNK
+av --> op : verdict; copy only vetted files out (never execute from the key)
+note op : BadUSB (firmware) is NOT caught by file scanning -- treat the DEVICE as untrusted too
+note op : one-way sanitiser (CIRCLean) reads the key and writes clean copies to a second key

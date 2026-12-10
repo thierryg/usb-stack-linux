@@ -1,0 +1,23 @@
+title: Figure: USB enumeration -- what happens when a device is plugged in
+participant dev "device" peer
+participant hcd "HCD (xhci)" kernel
+participant core "usbcore + hub driver" host
+participant drv "class driver" app
+participant ud "udev (user space)" ctrl
+phase : Attach and reset
+dev -> hcd : pull-up on D+/D-; hub signals CONNECT
+hcd -> core : port status change (hub interrupt)
+core -> dev : port RESET; detect speed (LS/FS/HS/SS)
+phase : Address and describe
+core -> dev : GET_DESCRIPTOR(device, 8 bytes) on ep0 (default addr 0)
+dev --> core : bMaxPacketSize0, idVendor/idProduct (partial)
+core -> dev : SET_ADDRESS(1..127)
+core -> dev : GET_DESCRIPTOR(device, config, interface, endpoint, strings)
+dev --> core : full descriptor tree
+phase : Configure and bind
+core -> dev : SET_CONFIGURATION(1)
+core -> drv : match (VID:PID / class) -> probe()
+drv -> dev : class-specific setup; create /dev node, block/input/net iface
+core -> ud : uevent (ACTION=add) via netlink
+ud -> ud : apply udev rules (symlinks, permissions, run programs)
+note ud : lsusb/dmesg now show the device; udevadm monitor saw every step

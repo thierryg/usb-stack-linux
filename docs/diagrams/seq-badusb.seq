@@ -1,0 +1,12 @@
+title: Figure: BadUSB / HID injection -- a flash drive that is really a keyboard
+participant hum "attacker" peer
+participant dev "USB device (reprogrammed firmware)" ctrl
+participant core "usbcore + usbhid" kernel
+participant os  "target session" app
+hum -> dev : reprogram controller firmware to present a HID keyboard interface
+dev -> core : enumerate as bInterfaceClass=03 (HID), boot keyboard
+core -> os : bind usbhid; device is a trusted input device
+dev -> os : inject keystrokes at machine speed (open shell, type payload)
+os --> hum : commands run as the logged-in user
+note core : no software flaw exploited -- the trust model (any keyboard is trusted) is abused
+note os : defences: USBGuard interface policy, block new HID, lock screen on insert
