@@ -1,0 +1,4 @@
+# /etc/udev/rules.d/99-usb-readonly.rules - acquisition workstation only.
+# Mark every USB disk and partition read-only as soon as it appears, and keep the
+# desktop from mounting it.  Not a substitute for a hardware write blocker.
+ACTION=="add|change", SUBSYSTEM=="block", SUBSYSTEMS=="usb", ENV{UDISKS_IGNORE}="1", RUN+="/sbin/blockdev --setro $devnode"

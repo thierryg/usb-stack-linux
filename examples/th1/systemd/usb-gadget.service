@@ -1,0 +1,16 @@
+# Composite gadget (serial port and network) at boot.  The [Install] target is
+# reached when udev sees a device controller, whatever the board.
+[Unit]
+Description=Composite USB gadget
+Requires=sys-kernel-config.mount
+After=sys-kernel-config.mount
+ConditionPathExistsGlob=/sys/class/udc/*
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gadget.sh up composite
+ExecStop=/usr/local/sbin/gadget.sh down
+
+[Install]
+WantedBy=usb-gadget.target

@@ -1,0 +1,41 @@
+#!/bin/sh
+# PID 1 of the lab VM.  Kernel command line:
+#   lab.run=PATH   run this script (in /usb) and power off; default: a shell
+#   lab.udev=0     do not start udevd
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=${TERM:-linux}
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mountpoint -q /dev || mount -t devtmpfs dev /dev
+mkdir -p /dev/pts /usb
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing 2>/dev/null
+mount -t configfs configfs /sys/kernel/config
+hostname usb-lab
+ip link set lo up
+opt=trans=virtio,version=9p2000.L,msize=262144
+mkdir -p "/lib/modules/$(uname -r)"
+mount -t 9p -o $opt modules "/lib/modules/$(uname -r)"
+mount -t 9p -o $opt usb /usb
+run= udev=1
+for a in $(cat /proc/cmdline); do
+	case $a in
+	lab.run=*)	run=${a#*=} ;;
+	lab.udev=*)	udev=${a#*=} ;;
+	esac
+done
+if [ "$udev" = 1 ]; then
+	/usr/lib/systemd/systemd-udevd --daemon 2>/dev/null
+	udevadm trigger; udevadm settle
+fi
+cd /usb || exit 1
+if [ -n "$run" ]; then
+	sh "$run"
+	echo "LAB-EXIT $?"
+else
+	echo "USB lab, kernel $(uname -r).  Examples in /usb.  Leave with: exit"
+	setsid -c bash -i <>/dev/console >&0 2>&1
+fi
+poweroff

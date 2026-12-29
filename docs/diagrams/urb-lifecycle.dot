@@ -1,0 +1,23 @@
+// Figure: life cycle of an URB.
+digraph urb {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4a6fa5", arrowsize=0.6, fontcolor="#444444"];
+  rankdir=TB;
+  alloc [label="allocated\nusb_alloc_urb()\nkmalloc() buffer"];
+  filled [label="filled\nusb_fill_*_urb()"];
+  flight [label="in flight\nowned by the HCD", fillcolor="#fff4e0", color="#b5852b"];
+  done [label="completion handler\natomic context", fillcolor="#e9f6ec", color="#3f8a55"];
+  retry [label="delayed work\nprocess context\nusb_clear_halt()", fillcolor="#f1eafa", color="#7a5aa5"];
+  dead [label="poisoned\nsubmit returns -EPERM", fillcolor="#fdeaea", color="#a54a4a"];
+  freed [label="usb_free_urb()"];
+  alloc -> filled; filled -> flight [label="usb_submit_urb()"];
+  flight -> done [label="give back"];
+  done -> flight [label="status 0:\nresubmit"];
+  done -> retry [label="error"];
+  retry -> flight [label="after 100 ms"];
+  flight -> dead [label="usb_poison_urb()"];
+  done -> dead [style=dashed];
+  dead -> filled [label="usb_unpoison_urb()\n(resume)", style=dashed];
+  dead -> freed;
+}

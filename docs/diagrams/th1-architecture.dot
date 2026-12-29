@@ -1,0 +1,14 @@
+// Figure: the four programs of the TH-1 project and what connects them.
+digraph th1 {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4a6fa5", arrowsize=0.6, fontcolor="#444444"];
+  rankdir=LR; node [width=2.3];
+  label="All four include the same header, libusb/th1_proto.h"; labelloc=b;
+  subgraph cluster_h { label="Host side: drives the device"; color="#c5d3e8"; style=rounded;
+    ctl [label="th1ctl\nlibth1, libusb"]; ko [label="th1.ko\nusb_driver, hwmon, LED"]; }
+  bus [label="dummy_hcd\nvirtual bus", fillcolor="#1d2b40", fontcolor="white", color="#1d2b40", width=1.3];
+  subgraph cluster_d { label="Device side: is the device"; color="#c5d3e8"; style=rounded;
+    ffs [label="th1_ffs\nFunctionFS daemon"]; fth [label="f_th1.ko\nusb_function"]; }
+  ctl -> bus [dir=both]; ko -> bus [dir=both]; bus -> ffs [dir=both]; bus -> fth [dir=both];
+}

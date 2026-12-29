@@ -1,0 +1,23 @@
+# TH-1 emulated by the FunctionFS daemon, started at boot.
+#
+# Type=notify: ExecStartPost, which binds the gadget to its controller, only runs
+# once the daemon has written its descriptors.  Binding earlier would fail.
+[Unit]
+Description=TH-1 USB gadget (FunctionFS)
+Requires=sys-kernel-config.mount
+After=sys-kernel-config.mount
+
+[Service]
+Type=notify
+# "+": outside the sandbox below, which has its own mount namespace
+ExecStartPre=+/usr/local/sbin/gadget.sh prepare
+ExecStart=/usr/local/sbin/th1_ffs /dev/ffs-th1
+ExecStartPost=+/usr/local/sbin/gadget.sh bind
+ExecStopPost=+/usr/local/sbin/gadget.sh down
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+
+[Install]
+WantedBy=usb-gadget.target

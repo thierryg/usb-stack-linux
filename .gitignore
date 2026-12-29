@@ -10,3 +10,23 @@ __pycache__/
 # editor / OS cruft
 *~
 .DS_Store
+
+# FUSE placeholders of files deleted while still open
+.fuse_hidden*
+
+# TH-1 build products (the lab normally builds in ~/.cache/usb-lab)
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
+examples/th1/handout/
+examples/th1/device-ffs/th1_ffs
+examples/th1/libusb/01-enum
+examples/th1/libusb/02-hotplug
+examples/th1/libusb/03-bulk
+examples/th1/libusb/th1ctl
+examples/th1/libusb/test_decode
+examples/th1/vendor/th1-panel

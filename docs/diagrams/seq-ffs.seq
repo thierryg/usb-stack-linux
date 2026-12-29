@@ -1,0 +1,24 @@
+title: Figure: a FunctionFS daemon, from mount to the first report
+participant sh "script (configfs)" ctrl
+participant d "daemon (th1_ffs)" app
+participant k "f_fs + libcomposite" kernel
+participant h "host" host
+phase : Preparation
+sh -> k : mkdir functions/ffs.th1; mount -t functionfs
+d -> k : write(ep0, descriptors)
+d -> k : write(ep0, strings)
+k --> d : ep1 appears; open(ep1)
+sh -> k : echo dummy_udc.0 > UDC
+k --> d : event BIND
+phase : Enumeration
+h -> k : GET_DESCRIPTOR, SET_ADDRESS (answered by the kernel)
+h -> k : SET_CONFIGURATION
+k --> d : event ENABLE
+phase : Operation
+h -> k : SETUP c1 01 (GET_INFO)
+k --> d : event SETUP
+d -> k : write(ep0, 8 bytes)
+k --> h : DATA, then STATUS
+d -> k : write(ep1, report), blocks until polled
+h -> k : IN token on ep 1
+k --> h : report

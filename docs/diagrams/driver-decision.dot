@@ -1,0 +1,17 @@
+// Figure: do you need to write a driver?
+digraph decide {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4a6fa5", arrowsize=0.6, fontcolor="#444444"];
+  rankdir=TB; node [width=2.6];
+  node [shape=diamond, style=filled, fillcolor="#fff4e0", color="#b5852b", width=2.2, margin="0.02,0.02"];
+  q1 [label="Existing driver for\nthis class or chip?"]; q2 [label="Works when bound\nby hand?"];
+  q3 [label="HID device?"]; q4 [label="Several users, or a\nstandard interface?"]; q5 [label="Needed at boot, or\ntight latency?"];
+  node [shape=box, style="rounded,filled", fillcolor="#e9f6ec", color="#3f8a55", width=2.4, margin="0.12,0.07"];
+  a1 [label="new_id, then a\none-line patch upstream"]; a2 [label="quirk table\nor module parameter"];
+  a3 [label="hidraw, or HID-BPF\nto fix the reports"]; a4 [label="libusb\n(Chapter 16)"]; a5 [label="kernel driver\n(Chapter 19)"];
+  q1 -> q2 [label="yes"]; q1 -> q3 [label="no"];
+  q2 -> a1 [label="yes"]; q2 -> a2 [label="almost"];
+  q3 -> a3 [label="yes"]; q3 -> q4 [label="no"];
+  q4 -> a5 [label="yes"]; q4 -> q5 [label="no"]; q5 -> a5 [label="yes"]; q5 -> a4 [label="no"];
+}

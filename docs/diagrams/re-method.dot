@@ -1,0 +1,12 @@
+// Figure: the reverse-engineering loop.
+digraph re {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4a6fa5", arrowsize=0.6, fontcolor="#444444"];
+  rankdir=TB; node [width=3.4]; ranksep=0.25;
+  s [label="1. Static introspection\ndescriptors, class"]; c [label="2. Capture\none action, one capture"];
+  d [label="3. Compare\nwhat is new?"]; h [label="4. Hypothesis\nfield, unit, checksum", fillcolor="#fff4e0", color="#b5852b"];
+  v [label="5. Verify\none request, or predict a report", fillcolor="#e9f6ec", color="#3f8a55"];
+  p [label="6. Protocol sheet\nthen driver", fillcolor="#f1eafa", color="#7a5aa5"];
+  s -> c -> d -> h -> v -> p; v -> c [label="wrong, or next action", constraint=false];
+}

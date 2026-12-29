@@ -1,0 +1,18 @@
+// Figure: states of a libusb transfer.
+digraph xfer {
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.4, bgcolor="transparent"];
+  node  [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.1, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4a6fa5", arrowsize=0.6, fontcolor="#444444"];
+  rankdir=TB;
+  idle [label="idle\nbuffer: yours"];
+  sub [label="submitted\nbuffer: libusb's", fillcolor="#fff4e0", color="#b5852b"];
+  canc [label="cancelling\nbuffer: still libusb's", fillcolor="#fff4e0", color="#b5852b"];
+  cb [label="callback\nstatus, actual_length\nbuffer: yours", fillcolor="#e9f6ec", color="#3f8a55"];
+  free [label="libusb_free_transfer()", fillcolor="#fdeaea", color="#a54a4a"];
+  idle -> sub [label="libusb_submit_transfer()"];
+  sub -> cb [label="COMPLETED, STALL,\nTIMED_OUT, NO_DEVICE..."];
+  cb -> sub [label="resubmit"];
+  sub -> canc [label="libusb_cancel_transfer()"];
+  canc -> cb [label="CANCELLED\n(or COMPLETED)"];
+  cb -> free [label="after the callback"];
+}

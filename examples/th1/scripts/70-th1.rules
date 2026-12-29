@@ -1,0 +1,3 @@
+# /etc/udev/rules.d/70-th1.rules
+# Give the user of the active session access to the TH-1 (needs a rule number below 73).
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1209", ATTR{idProduct}=="0001", TAG+="uaccess"
