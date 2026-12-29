@@ -2115,7 +2115,7 @@ transfer, over `dummy_hcd` in the lab VM:
 | 1 | 60 MB/s | 58 – 79 |
 | 2 | 118 MB/s | 87 – 138 |
 | 4 | 130 MB/s | 96 – 249 |
-| 8 | 151 MB/s | 141 – 247 |
+| 8 (6 runs) | 154 MB/s | 141 – 247 |
 | 16 | 116 MB/s | 102 – 225 |
 | 32 | 124 MB/s | 117 – 202 |
 
@@ -3766,7 +3766,7 @@ the end.
 3. Change the block size (`-s`). What happens below `wMaxPacketSize`?
 4. Remove the draining loop at the end of `run_async()` and run under Valgrind.
 
-**Criterion.** The table of Section 16.4 reproduced, and an explanation of the plateau.
+**Criterion.** The table of Section 16.4 redone on your machine, three times, and an explanation of why more transfers stop helping.
 
 ## 30.4 Lab 4: find the protocol of the TH-1 (45 min)
 
